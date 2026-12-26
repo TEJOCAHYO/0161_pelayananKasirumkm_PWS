@@ -18,3 +18,7 @@ const pool = new Pool({
     max: 10,
     ssl: useSsl ? { rejectUnauthorized: false } : false,
 });
+
+pool.on('error', (err) => {
+    console.error('Error tak terduga pada pool PostgreSQL:', err.code || err.message);
+});
