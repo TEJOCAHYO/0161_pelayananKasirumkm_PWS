@@ -42,3 +42,44 @@ app.use((req, res, next) => {
 // ENDPOINT UTAMA & HEALTH CHECK
 // ========================================
 
+app.get('/', (req, res) => {
+    res.status(200).json({
+        success: true,
+        message: 'API Pelayanan Kasir Warung berhasil berjalan',
+        version: '1.0.0'
+    });
+});
+
+app.get('/api/health', (req, res) => {
+    res.status(200).json({
+        success: true,
+        message: 'Server berjalan dengan baik'
+    });
+});
+
+app.get('/api/health/database', async (req, res) => {
+    try {
+        const [rows] = await pool.query(
+            'SELECT DATABASE() AS database_name'
+        );
+
+        res.status(200).json({
+            success: true,
+            message: 'Koneksi MySQL/MariaDB berhasil',
+            database: rows[0]?.database_name || process.env.DB_NAME
+        });
+
+    } catch (error) {
+        console.error('Database Error:', error.message);
+
+        res.status(500).json({
+            success: false,
+            message: 'Koneksi MySQL/MariaDB gagal'
+        });
+    }
+});
+
+// ========================================
+// ROUTES APLIKASI
+// ========================================
+
