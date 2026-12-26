@@ -12,3 +12,26 @@ export function getRefreshSecret() {
     if (!secret) throw new Error('JWT_REFRESH_SECRET belum diisi di .env');
     return secret;
 }
+
+export function createAccessToken(user) {
+    return jwt.sign(
+        {
+            sub: user.id,
+            id: user.id,
+            username: user.username,
+            peran: user.peran,
+            type: 'access'
+        },
+        getAccessSecret(),
+        { expiresIn: process.env.JWT_ACCESS_EXPIRES || '3650d' }
+    );
+}
+
+export function createRefreshToken(user) {
+    return jwt.sign(
+        { sub: user.id, id: user.id, type: 'refresh' },
+        getRefreshSecret(),
+        { expiresIn: process.env.JWT_REFRESH_EXPIRES || '3650d' }
+    );
+}
+
