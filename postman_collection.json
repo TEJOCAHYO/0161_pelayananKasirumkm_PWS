@@ -1,0 +1,31 @@
+﻿{
+  "info": { "name": "Pelayanan Kasir API (PG)", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json" },
+  "item": [
+    { "name": "Health DB", "request": { "method": "GET", "url": "{{baseUrl}}/api/health/database" } },
+    {
+      "name": "Login Pemilik",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "const r = pm.response.json();",
+        "if (r.success && r.data) { pm.environment.set('accessToken', r.data.accessToken); pm.environment.set('refreshToken', r.data.refreshToken); }"
+      ]}}],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"username\":\"laela\",\"password\":\"\"}" },
+        "url": "{{baseUrl}}/api/auth/login"
+      }
+    },
+    {
+      "name": "Create Menu",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\"nama_menu\":\"Nasi Goreng Spesial\",\"harga\":23000,\"kategori_id\":3,\"tersedia\":true}" },
+        "url": "{{baseUrl}}/api/menus"
+      }
+    }
+  ]
+}
