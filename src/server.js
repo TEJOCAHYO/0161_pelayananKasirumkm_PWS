@@ -134,36 +134,3 @@ app.use((req, res) => {
     });
 });
 
-// ========================================
-// MENJALANKAN SERVER
-// ========================================
-
-const PORT = process.env.PORT || 3000;
-const HOST = '0.0.0.0';
-
-async function startServer() {
-    try {
-        await pool.query('SELECT 1');
-
-        console.log('================================');
-        console.log('Koneksi MySQL/MariaDB berhasil');
-        console.log('Database:', process.env.DB_NAME || 'pelayanankasirumkm');
-        console.log('================================');
-
-        app.listen(PORT, HOST, () => {
-            console.log(`Server berjalan di http://localhost:${PORT}`);
-            console.log(`Akses jaringan/emulator: http://0.0.0.0:${PORT}`);
-            console.log('Status: ONLINE');
-        });
-
-    } catch (error) {
-        console.error(
-            'Gagal menghubungkan database:',
-            error.message
-        );
-
-        process.exit(1);
-    }
-}
-
-startServer();
