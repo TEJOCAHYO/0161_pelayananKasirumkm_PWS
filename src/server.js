@@ -83,3 +83,87 @@ app.get('/api/health/database', async (req, res) => {
 // ROUTES APLIKASI
 // ========================================
 
+app.use('/api/auth', authRoutes);
+app.use('/api/users', userRoutes);
+app.use('/api/menu-categories', menuCategoryRoutes);
+app.use('/api/menus', menuRoutes);
+app.use('/api/transactions', transactionRoutes);
+app.use('/api/expense-categories', expenseCategoryRoutes);
+app.use('/api/expenses', expenseRoutes);
+app.use('/api/cash-closings', cashClosingRoutes);
+app.use('/api/reports', reportRoutes);
+
+// ========================================
+// CONTOH PEMBATASAN AKSES PEMILIK & KASIR
+// ========================================
+
+app.get(
+    '/api/pemilik/dashboard',
+    autentikasi,
+    hanyaPeran('PEMILIK'),
+    (req, res) => {
+        res.status(200).json({
+            success: true,
+            message: 'Akses dashboard pemilik berhasil',
+            user: req.user
+        });
+    }
+);
+
+app.get(
+    '/api/kasir/dashboard',
+    autentikasi,
+    hanyaPeran('PEMILIK', 'KASIR'),
+    (req, res) => {
+        res.status(200).json({
+            success: true,
+            message: 'Akses dashboard berhasil',
+            user: req.user
+        });
+    }
+);
+
+// ========================================
+// ENDPOINT TIDAK DITEMUKAN
+// ========================================
+
+app.use((req, res) => {
+    res.status(404).json({
+        success: false,
+        message: 'Endpoint tidak ditemukan'
+    });
+});
+
+// ========================================
+// MENJALANKAN SERVER
+// ========================================
+
+const PORT = process.env.PORT || 3000;
+const HOST = '0.0.0.0';
+
+async function startServer() {
+    try {
+        await pool.query('SELECT 1');
+
+        console.log('================================');
+        console.log('Koneksi MySQL/MariaDB berhasil');
+        console.log('Database:', process.env.DB_NAME || 'pelayanankasirumkm');
+        console.log('================================');
+
+        app.listen(PORT, HOST, () => {
+            console.log(`Server berjalan di http://localhost:${PORT}`);
+            console.log(`Akses jaringan/emulator: http://0.0.0.0:${PORT}`);
+            console.log('Status: ONLINE');
+        });
+
+    } catch (error) {
+        console.error(
+            'Gagal menghubungkan database:',
+            error.message
+        );
+
+        process.exit(1);
+    }
+}
+
+startServer();
