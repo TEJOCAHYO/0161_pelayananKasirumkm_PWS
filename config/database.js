@@ -22,3 +22,14 @@ const pool = new Pool({
 pool.on('error', (err) => {
     console.error('Error tak terduga pada pool PostgreSQL:', err.code || err.message);
 });
+
+export async function testDatabaseConnection() {
+    const client = await pool.connect();
+    try {
+        await client.query('SELECT 1');
+    } finally {
+        client.release();
+    }
+}
+
+export default pool;
