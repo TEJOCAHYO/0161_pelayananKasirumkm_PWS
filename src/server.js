@@ -1,3 +1,4 @@
+import apiDocs from './docs/openapi.js';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -23,6 +24,7 @@ import {
 dotenv.config();
 
 const app = express();
+app.use('/api-docs', apiDocs);
 
 // ========================================
 // MIDDLEWARE
@@ -134,3 +136,37 @@ app.use((req, res) => {
     });
 });
 
+// ========================================
+// MENJALANKAN SERVER
+// ========================================
+
+const PORT = process.env.PORT || 3000;
+const HOST = '0.0.0.0';
+
+async function startServer() {
+    try {
+        await pool.query('SELECT 1');
+
+        console.log('================================');
+        console.log('Koneksi PostgreSQL/Supabase berhasil');
+        console.log('Database:', process.env.DB_NAME || 'postgres');
+        console.log('================================');
+
+        app.listen(PORT, HOST, () => {
+            console.log(`Server berjalan di http://localhost:${PORT}`);
+            console.log(`Akses jaringan/emulator: http://0.0.0.0:${PORT}`);
+            console.log('Status: ONLINE');
+        });
+    } catch (error) {
+        console.error('Gagal menghubungkan database:', error.message);
+        if (!process.env.VERCEL) {
+            process.exit(1);
+        }
+    }
+}
+
+if (!process.env.VERCEL) {
+    startServer();
+}
+
+export default app;
